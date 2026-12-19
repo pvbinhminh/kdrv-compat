@@ -20,7 +20,7 @@ $(MODULE_NAME)-y := \
 # Optional: only linked when the target kernel has debugfs enabled.
 $(MODULE_NAME)-$(CONFIG_DEBUG_FS) += driver/platdrv_debugfs.o
 
-ccflags-y += -I$(src)/include -I$(src)/compat
+ccflags-y += -I$(CURDIR)/include -I$(CURDIR)/compat
 ccflags-y += -Wall
 
 KVER ?= $(shell uname -r)

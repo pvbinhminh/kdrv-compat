@@ -68,11 +68,11 @@ fi
 if [ ! -f "$srcdir/include/config/auto.conf" ]; then
 	echo "== prepare $srcdir"
 	make -C "$srcdir" defconfig >/dev/null
-	make -C "$srcdir" -j"$jobs" modules_prepare >/dev/null
+	make -C "$srcdir" -j"$jobs" modules_prepare
 fi
 
 echo "== build"
-make -C "$root" KDIR="$srcdir" -j"$jobs"
+make -C "$root" KDIR="$srcdir" KBUILD_MODPOST_WARN=1 -j"$jobs"
 
 echo "== result"
 ls -l "$root/platdrv.ko"
