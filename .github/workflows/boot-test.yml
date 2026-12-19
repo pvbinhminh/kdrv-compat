@@ -1,0 +1,55 @@
+name: boot-test
+
+# Compiling is not loading.  This job builds against the runner's own kernel,
+# boots a throwaway VM with virtme-ng, then loads, exercises and unloads the
+# module inside it.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libelf-dev libssl-dev \
+            dwarves qemu-system-x86 qemu-utils kmod python3-pip
+
+      - name: Headers for the runner kernel
+        run: |
+          krel="$(uname -r)"
+          sudo apt-get install -y "linux-headers-$krel" || {
+            echo "::error::linux-headers-$krel not available from the archive"
+            exit 1
+          }
+          test -d "/lib/modules/$krel/build" || {
+            echo "::error::no build tree for $krel after installing headers"
+            exit 1
+          }
+
+      - name: Install virtme-ng
+        run: python3 -m pip install --user --break-system-packages virtme-ng
+
+      - name: Build against the runner kernel
+        run: make -j"$(nproc)"
+
+      - name: Boot and exercise the module
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          args=""
+          [ -w /dev/kvm ] || args="--disable-kvm"
+          vng $args --user root --verbose \
+            --run "bash $PWD/test/boot_assert.sh $PWD/platdrv.ko"
+
+      - name: Kernel log on failure
+        if: failure()
+        run: sudo dmesg | tail -n 60

@@ -1,0 +1,21 @@
+# Build output
+*.o
+*.o.*
+*.ko
+*.mod
+*.mod.c
+*.symvers
+*.order
+*.cmd
+.tmp_versions/
+.cache.mk
+.mod/
+
+# Local CI scratch (downloaded kernel trees live here)
+.ci/
+
+# Editor / OS noise
+*.swp
+.idea/
+.vscode/
+.DS_Store

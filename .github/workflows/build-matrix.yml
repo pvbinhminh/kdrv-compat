@@ -1,0 +1,53 @@
+name: build-matrix
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: linux ${{ matrix.kver }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Series names are resolved against cdn.kernel.org by test/ci_build.sh.
+        kver: ["5.10", "6.1", "6.6", "6.12"]
+    env:
+      JOBS: 4
+      # Older LTS trees produce diagnostics that newer host compilers turn
+      # into errors.  This job answers "does it build", not "is it
+      # warning-free on a compiler the tree predates".
+      KCFLAGS: -Wno-error
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libelf-dev libssl-dev \
+            dwarves xz-utils curl ca-certificates kmod python3
+
+      - name: Cache kernel tarballs
+        uses: actions/cache@v4
+        with:
+          path: .ci/dl
+          key: kdrv-dl-${{ matrix.kver }}-v1
+
+      - name: Build against linux ${{ matrix.kver }}
+        run: ./test/ci_build.sh "${{ matrix.kver }}"
+
+      - name: Verify module metadata
+        run: modinfo platdrv.ko
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: platdrv-linux-${{ matrix.kver }}
+          path: platdrv.ko
+          if-no-files-found: error
