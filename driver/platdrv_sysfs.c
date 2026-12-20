@@ -11,6 +11,7 @@
 #include <linux/string.h>
 #include <linux/sysfs.h>
 #include <linux/version.h>
+#include <linux/kdev_t.h>
 
 #include "kcompat.h"
 #include "kdrv.h"
