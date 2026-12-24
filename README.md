@@ -123,6 +123,8 @@ kernel, debugfs views, error injection, `rmmod`, node disappears, and dmesg is
 free of `BUG:` / `Oops` / `Call Trace:`. It exits non-zero on the first
 failure, so a green CI run means the module was actually loaded and unloaded.
 
+![Test on Linux 7.0.12 (Fedora 44, x86_64) :)](./docs/build_and_run.png)
+
 ## 7. Compatibility matrix
 
 | API | Change | Applies from | Handled in |
@@ -143,24 +145,6 @@ that the matrix straddles. If you are on a kernel right next to a boundary,
 trust the compiler, then update `kcompat.h` — nothing else.
 
 See `docs/api-migration.md` for the before/after of each API.
-
-## 8. Commit order
-
-This tree is meant to be committed in steps, so the history reads like work and
-not like a single 5,000-line `init` dump:
-
-1. `build: add out-of-tree skeleton and empty module`
-2. `driver: add platform device + probe/remove skeleton`
-3. `ci: build matrix for 5.10 / 6.1 / 6.6 / 6.12`
-4. `compat: isolate remove() return type`
-5. `driver: add sysfs attributes`
-6. `driver: add delayed work for register polling`
-7. `driver: add debugfs views and error injection`
-8. `compat: isolate class_create() owner argument`
-9. `test: add virtme boot assertions`
-10. `docs: record API migration notes`
-
-Every commit should compile. CI is the arbiter, not the author's memory.
 
 ## License
 
