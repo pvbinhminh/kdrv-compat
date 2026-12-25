@@ -9,6 +9,8 @@ address. It exists to demonstrate one specific competence: taking a driver that
 outlived several kernel API changes and keeping it alive — and proving it with
 CI, not with claims.
 
+![Test on Linux 7.0.12 (Fedora 44, x86_64) :)](./docs/build_and_run.png)
+
 ---
 
 ## 1. What it is
@@ -122,8 +124,6 @@ read/write, clamping, workqueue progress, the compat branch matches the running
 kernel, debugfs views, error injection, `rmmod`, node disappears, and dmesg is
 free of `BUG:` / `Oops` / `Call Trace:`. It exits non-zero on the first
 failure, so a green CI run means the module was actually loaded and unloaded.
-
-![Test on Linux 7.0.12 (Fedora 44, x86_64) :)](./docs/build_and_run.png)
 
 ## 7. Compatibility matrix
 
